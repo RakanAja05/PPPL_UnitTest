@@ -1,21 +1,39 @@
 import org.example.Wallet;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class TestWallet {
-    @Test
-    void testSetupWallet(){
-        Wallet wallet = new Wallet();
-        wallet.addCard("Kartu ATM");
-        wallet.addCard("Kartu SIM");
-        wallet.addMoney(10000);
-        wallet.addMoney(50);
-        wallet.setName("Javian");
+
+    Wallet wallet;
+
+    @BeforeAll
+    public static void InitClass() {
+        System.out.println("=== Memulai Test Wallet ===");
+    }
+
+    @AfterAll
+    public static void cleanClass() {
+        System.out.println("=== Selesai Test Wallet ===");
+    }
+
+    @BeforeEach
+    public void initMethod() {
+        wallet = new Wallet();
+    }
+
+    @AfterEach
+    public void cleanMethod() {
+        int total = wallet.TotalMoney();
+        System.out.println("Total uang di wallet = Rp." + total);
+        System.out.println();
     }
 
     @Test
     void testAddMoney() {
-        Wallet wallet = new Wallet();
         wallet.addMoney(51_000);
 
         assertEquals(51_000, wallet.TotalMoney());
@@ -25,7 +43,6 @@ public class TestWallet {
 
     @Test
     void testAddMoneyInvalidAmount() {
-        Wallet wallet = new Wallet();
         wallet.addMoney(150);
 
         assertEquals(0, wallet.TotalMoney());
@@ -33,7 +50,6 @@ public class TestWallet {
 
     @Test
     void testTakeMoneyWithdrawExactTotal() {
-        Wallet wallet = new Wallet();
         wallet.addMoney(51_000);
 
         assertEquals("Uang berhasil diambil. Sisa saldo Anda Rp.0", wallet.takeMoney(51_000));
@@ -42,7 +58,6 @@ public class TestWallet {
 
     @Test
     void testTakeMoneyWithdrawUsingMultipleNotes() {
-        Wallet wallet = new Wallet();
         wallet.addMoney(10_000);
         wallet.addMoney(10_000);
 
@@ -52,71 +67,46 @@ public class TestWallet {
 
     @Test
     void testTakeMoneyRejectsUnavailableAmount() {
-        Wallet wallet = new Wallet();
-        wallet.addMoney(51_000); // 50k x1, 1k x1
+        wallet.addMoney(51_000);
 
         assertEquals("Uang tak mencukupi", wallet.takeMoney(1_100));
         assertEquals(51_000, wallet.TotalMoney());
     }
 
+    @Test
+    void testAddCardStoresCardData() {
+        wallet.addCard("1234");
 
+        assertEquals(1, wallet.getCard().size());
+        assertEquals("1234", wallet.getCard().get(0));
+    }
 
+    @Test
+    void testTakeCardSuccess() {
+        wallet.addCard("1234");
 
+        assertEquals("Kartu Berhasil Diambil", wallet.takeCard(1234));
+        assertEquals(0, wallet.getCard().size());
+    }
 
+    @Test
+    void testTakeCardNotFound() {
+        wallet.addCard("1234");
 
-
-
-
-
-
-
-
-
-
-//    @ParameterizedTest
-//    @CsvSource({
-//            "2,3,2,3",
-//            "4,5,4,5",
-//            "10,20,20,10",
-//            "67,89,67,89",
-//            "1,1,1,1"
-//    })
-//    void testMoney(int a, int b,int c, int expected) {
-//        Wallet wallet = new Wallet();
-//        wallet.addMoney(a);
-//        wallet.addMoney(b);
-//        wallet.takeMoney(c);
-//        assertEquals(expected, wallet.TotalMoney(), "Hasil penjumlahan salah");
-//    }
-//
-//    @ParameterizedTest
-//    @CsvSource({
-//            "2,3,2,Uang Berhasil Diambil",
-//            "4,5,3,Uang tak ditemukan",
-//            "10,20,2, Uang tak ditemukan",
-//            "67,89,67, Uang Berhasil Diambil",
-//            "1,1,1, Uang Berhasil Diambil"
-//    })
-//    void testTakeMoney(int a,int b, int c, String expected) {
-//        Wallet wallet = new Wallet();
-//        wallet.addMoney(a);
-//        wallet.addMoney(b);
-//        assertEquals(expected, wallet.takeMoney(c), "output salah");
-//    }
-//
-//    @ParameterizedTest
-//    @CsvSource({
-//            "2,3,2,Uang Berhasil Diambil",
-//            "4,5,3,Uang tak ditemukan",
-//            "10,20,2, Uang tak ditemukan",
-//            "67,89,67, Uang Berhasil Diambil",
-//            "1,1,1, Uang Berhasil Diambil"
-//    })
-//    void testCard(String a,String b, String c, String expected) {
-//        Wallet wallet = new Wallet();
-//        wallet.addCard(a);
-//        wallet.addCard(b);
-//        assertEquals(expected, wallet.takeCard(c), "output salah");
-//    }
-
+        assertEquals("Kartu tak ditemukan", wallet.takeCard(5678));
+        assertEquals(1, wallet.getCard().size());
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
