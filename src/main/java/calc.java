@@ -1,9 +1,21 @@
 public class calc {
-    private static int number1;
-    private static int number2;
+    private int number1;
+    private int number2;
 
+    public calc(){
+        this(0,0);
+    }
+
+    public calc(int a, int b){
+        number1 = a;
+        number2 = b;
+    }
     public int penjumlahan(){
         return number1 + number2;
+    }
+
+    public int tambah() {
+        return penjumlahan();
     }
 
     public int getNumber1() {
@@ -21,4 +33,5 @@ public class calc {
     public void setNumber2(int number2) {
         this.number2 = number2;
     }
+    public boolean cekEven (int number){return number%2==0; }
 }

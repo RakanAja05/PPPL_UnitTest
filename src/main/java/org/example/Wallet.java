@@ -11,6 +11,7 @@ public class Wallet {
     private final List<String> card;
     private final Map<Integer, Integer> money;
     private String name;
+    private Owner owner;
 
     private final int[] pecahan = {
             100, 200, 500, 1000,
@@ -33,6 +34,49 @@ public class Wallet {
             total += value * money.get(value);
         }
         return total;
+    }
+
+    public void deposit(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("amount must be >= 0");
+        }
+        if (amount == 0) {
+            return;
+        }
+        if (amount % pecahan[0] != 0) {
+            throw new IllegalArgumentException("amount must be multiple of " + pecahan[0]);
+        }
+
+        int smallest = pecahan[0];
+        money.put(smallest, money.get(smallest) + (amount / smallest));
+    }
+
+    public int withdraw(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("amount must be > 0");
+        }
+        if (amount % pecahan[0] != 0) {
+            throw new IllegalArgumentException("amount must be multiple of " + pecahan[0]);
+        }
+        if (amount > TotalMoney()) {
+            throw new InsufficientFundsException();
+        }
+
+        int[] used = new int[pecahan.length];
+        boolean ok = findCombination(amount, pecahan.length - 1, used);
+        if (!ok) {
+            throw new InsufficientFundsException();
+        }
+
+        for (int i = 0; i < pecahan.length; i++) {
+            int take = used[i];
+            if (take > 0) {
+                int denom = pecahan[i];
+                money.put(denom, money.get(denom) - take);
+            }
+        }
+
+        return TotalMoney();
     }
 
     public void addMoney(int amount) {
@@ -124,6 +168,10 @@ public class Wallet {
         this.name = name;
     }
 
+    public void setOwner(Owner owner) {
+        this.owner = owner;
+    }
+
     public Map<Integer, Integer> getMoney() {
         return Collections.unmodifiableMap(money);
     }
@@ -134,5 +182,9 @@ public class Wallet {
 
     public String getName() {
         return name;
+    }
+
+    public Owner getOwner() {
+        return owner;
     }
 }

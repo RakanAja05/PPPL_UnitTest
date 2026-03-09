@@ -1,0 +1,5 @@
+initialDeposit,withdraw,exceptionType
+10000,15000,org.example.InsufficientFundsException
+10000,0,java.lang.IllegalArgumentException
+10000,-1000,java.lang.IllegalArgumentException
+0,1000,org.example.InsufficientFundsException
