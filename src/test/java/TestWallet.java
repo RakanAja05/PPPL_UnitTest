@@ -1,8 +1,59 @@
+import org.example.InsufficientFundsException;
 import org.example.Wallet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 public class TestWallet {
+
+    private Wallet wallet;
+
+    @Nested
+    class Deposit {
+
+        @BeforeEach
+        void setUp() {
+            wallet = new Wallet();
+            assertEquals(0, wallet.TotalMoney()); 
+        }
+
+        @Test
+        void deposit_increasesTotal() {
+            wallet.deposit(10_000);
+            assertEquals(10_000, wallet.TotalMoney());
+        }
+
+        @Test
+        void deposit_negative_throws() {
+            assertThrows(IllegalArgumentException.class, () -> wallet.deposit(-100));
+        }
+    }
+
+    @Nested
+    class Withdraw {
+
+        @BeforeEach
+        void setUp() {
+            wallet = new Wallet();
+            wallet.deposit(100_000);
+            assertEquals(100_000, wallet.TotalMoney()); // precondition: cash = 100000
+        }
+
+        @Test
+        void withdraw_decreasesTotal() {
+            int remaining = wallet.withdraw(10_000);
+            assertEquals(90_000, remaining);
+            assertEquals(90_000, wallet.TotalMoney());
+        }
+
+        @Test
+        void withdraw_overBalance_throws() {
+            assertThrows(InsufficientFundsException.class, () -> wallet.withdraw(100_100));
+        }
+    }
+
     @Test
     void testSetupWallet(){
         Wallet wallet = new Wallet();
